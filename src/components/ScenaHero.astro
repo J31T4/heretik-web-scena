@@ -1,13 +1,13 @@
 ---
 import BookingButton from './BookingButton.astro';
 import Picture from './Picture.astro';
-import { page } from '../utils/paths.js';
+import { page, asset } from '../utils/paths.js';
 import { cs } from '../utils/typo.js';
 ---
 
 <section class="scena-hero">
-  {/* Slot pro video: na místo <picture> stačí vložit <video autoplay muted loop playsinline poster=...>
-      do .hero__bg — stylování (cover, pozicování) je připravené níže. */}
+  {/* Pozadí: fotka = LCP + poster; přes ni se po načtení prolne video (showreel).
+      Na portrétních telefonech zůstává 9:16 výřez fotky — video se tam nezobrazuje. */}
   <div class="hero__bg" data-hero-parallax aria-hidden="true">
     <Picture
       src="/images/opt/hero-1.jpg"
@@ -21,6 +21,17 @@ import { cs } from '../utils/typo.js';
       mobileSrc="/images/opt/hero-1-portrait.jpg"
       mobileMedia="(max-width: 760px) and (orientation: portrait)"
     />
+    <video
+      class="hero__video"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="metadata"
+      poster={asset('/images/opt/hero-1.jpg')}
+    >
+      <source src={asset('/videos/hero-2026.mp4')} type="video/mp4" />
+    </video>
   </div>
 
   <div class="hero__veil" aria-hidden="true"></div>
@@ -86,6 +97,15 @@ import { cs } from '../utils/typo.js';
     object-fit: cover;
     object-position: 62% 30%;
   }
+  /* Showreel leží nad fotkou; bez JS zůstává viditelný, s JS se prolne až když hraje */
+  .hero__bg :global(.hero__video) {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    transition: opacity 0.9s var(--ease);
+  }
+  html.enhanced .hero__bg:not(.is-ready) :global(.hero__video) { opacity: 0; }
+  .hero__bg.is-ready :global(.hero__video) { opacity: 1; }
   html.enhanced :global(.hero__drift) {
     animation: hero-drift 26s ease-in-out infinite alternate;
   }
@@ -353,6 +373,8 @@ import { cs } from '../utils/typo.js';
   /* Portrétní telefon dostává výřez 9:16 (hero-N-portrait), takže děj leží u pravého okraje výřezu */
   @media (max-width: 760px) and (orientation: portrait) {
     .hero__bg :global(img) { object-position: 72% 30%; }
+    /* Na portrétních telefonech video nehraje — zůstává ostrý 9:16 výřez fotky */
+    .hero__bg :global(.hero__video) { display: none; }
   }
   @media (max-width: 560px) {
     .hero__eyebrow { letter-spacing: 0.24em; align-items: flex-start; }
@@ -369,3 +391,23 @@ import { cs } from '../utils/typo.js';
     .hero__eyebrow { font-size: 0.72rem; letter-spacing: 0.16em; }
   }
 </style>
+
+<script is:inline>
+  (function () {
+    var bg = document.querySelector('.scena-hero .hero__bg');
+    if (!bg) return;
+    var v = bg.querySelector('video.hero__video');
+    if (!v) return;
+    // Respektuj omezení pohybu: video nenahrávej, zůstává fotka
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      v.removeAttribute('autoplay');
+      try { v.pause(); } catch (e) {}
+      return;
+    }
+    var show = function () { bg.classList.add('is-ready'); };
+    if (v.readyState >= 3) show();
+    else v.addEventListener('canplay', show, { once: true });
+    var p = v.play();
+    if (p && p.catch) p.catch(function () { /* autoplay blokován → zůstává fotka */ });
+  })();
+</script>
