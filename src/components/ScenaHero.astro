@@ -35,7 +35,8 @@ import { cs } from '../utils/typo.js';
     </video>
   </div>
   <button class="hero__video-play" type="button" aria-label="Přehrát showreel" data-hero-play>
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+    <span>Přehrát showreel</span>
   </button>
 
   <div class="hero__veil" aria-hidden="true"></div>
@@ -108,27 +109,30 @@ import { cs } from '../utils/typo.js';
     inset: 0;
     z-index: 1;
   }
-  /* Fallback, když prohlížeč zablokuje autoplay: nenápadné play tlačítko v rohu hero */
+  /* Fallback, když prohlížeč zablokuje autoplay: tlačítko uprostřed hero (ne v rohu, kde má Firefox PiP) */
   .hero__video-play {
     position: absolute;
-    right: clamp(1rem, 3vw, 2.2rem);
-    bottom: clamp(1rem, 3vw, 2.2rem);
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
     z-index: 3;
     display: none;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    padding: 0;
-    border-radius: 50%;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.85rem 1.4rem 0.85rem 1.1rem;
+    border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.35);
-    background: rgba(6, 6, 6, 0.55);
+    background: rgba(6, 6, 6, 0.62);
     color: #fff;
+    font-family: var(--font-ui);
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
     cursor: pointer;
     backdrop-filter: blur(6px);
     transition: background 0.2s, transform 0.2s;
   }
-  .hero__video-play:hover { background: rgba(228, 6, 7, 0.85); transform: scale(1.06); }
-  .scena-hero.video-paused .hero__video-play { display: grid; }
+  .hero__video-play:hover { background: rgba(228, 6, 7, 0.85); transform: translate(-50%, -50%) scale(1.04); }
+  .scena-hero.video-paused .hero__video-play { display: inline-flex; }
   html.enhanced :global(.hero__drift) {
     animation: hero-drift 26s ease-in-out infinite alternate;
   }
@@ -396,9 +400,8 @@ import { cs } from '../utils/typo.js';
   /* Portrétní telefon dostává výřez 9:16 (hero-N-portrait), takže děj leží u pravého okraje výřezu */
   @media (max-width: 760px) and (orientation: portrait) {
     .hero__bg :global(img) { object-position: 72% 30%; }
-    /* Na portrétních telefonech video nehraje — zůstává ostrý 9:16 výřez fotky */
-    .hero__bg :global(.hero__video) { display: none; }
-    .hero__video-play { display: none !important; }
+    /* Video hraje i na portrétních telefonech — cover ořízne 16:9 na výřez s akcí */
+    .hero__bg :global(.hero__video) { object-position: 72% 30%; }
   }
   @media (max-width: 560px) {
     .hero__eyebrow { letter-spacing: 0.24em; align-items: flex-start; }
@@ -434,10 +437,43 @@ import { cs } from '../utils/typo.js';
     v.addEventListener('playing', reveal);
     // Video je viditelné vždy (poster = fotka); tady jen pojistka pro autoplay
     v.muted = true;
-    var p = v.play();
-    if (p && p.catch) p.catch(function () { hero.classList.add('video-paused'); });
-    if (playBtn) playBtn.addEventListener('click', function () {
-      v.play().then(reveal).catch(function () {});
+    var tryPlay = function () {
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { hero.classList.add('video-paused'); });
+    };
+    tryPlay();
+    if (playBtn) playBtn.addEventListener('click', tryPlay);
+    // Když prohlížeč autoplay zablokuje, zkusí se znovu při první interakci se stránkou
+    var kick = function () { if (v.paused) tryPlay(); };
+    ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) {
+      window.addEventListener(ev, kick, { once: true, passive: true });
     });
+
+    // Diagnostika: ?debug-video vypíše stav přehrávače do rohu stránky
+    if (location.search.indexOf('debug-video') !== -1) {
+      var box = document.createElement('pre');
+      box.style.cssText = 'position:fixed;z-index:99999;left:8px;top:8px;max-width:92vw;margin:0;padding:10px 12px;background:rgba(0,0,0,.88);color:#7cf;font:12px/1.45 monospace;white-space:pre-wrap;border:1px solid #555;border-radius:6px';
+      document.body.appendChild(box);
+      var tick = function () {
+        var cs = getComputedStyle(v);
+        var b = v.getBoundingClientRect();
+        var el = document.elementFromPoint(window.innerWidth / 2, window.innerHeight * 0.6);
+        box.textContent = [
+          'readyState=' + v.readyState + ' networkState=' + v.networkState,
+          'paused=' + v.paused + ' t=' + v.currentTime.toFixed(2) + ' muted=' + v.muted + ' vol=' + v.volume,
+          'error=' + (v.error ? v.error.code + ':' + v.error.message : 'null'),
+          'display=' + cs.display + ' opacity=' + cs.opacity + ' z=' + cs.zIndex + ' pos=' + cs.position,
+          'rect=' + Math.round(b.x) + ',' + Math.round(b.y) + ' ' + Math.round(b.width) + 'x' + Math.round(b.height),
+          'vw=' + window.innerWidth + ' vh=' + window.innerHeight + ' dpr=' + window.devicePixelRatio,
+          'reduced=' + window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+          'canMP4=' + v.canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"') + ' canWEBM=' + v.canPlayType('video/webm; codecs="vp9, opus"'),
+          'src=' + v.currentSrc.split('/').pop() + ' buffered=' + (v.buffered.length ? v.buffered.end(0).toFixed(1) : 0),
+          'heroClass=' + hero.className + ' btn=' + (playBtn ? getComputedStyle(playBtn).display : '-'),
+          'topEl@center=' + (el ? el.tagName + '.' + el.className : '-')
+        ].join('\n');
+        setTimeout(tick, 400);
+      };
+      tick();
+    }
   })();
 </script>
