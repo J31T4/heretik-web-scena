@@ -31,8 +31,12 @@ import { cs } from '../utils/typo.js';
       poster={asset('/images/opt/hero-1.jpg')}
     >
       <source src={asset('/videos/hero-2026.mp4')} type="video/mp4" />
+      <source src={asset('/videos/hero-2026.webm')} type="video/webm" />
     </video>
   </div>
+  <button class="hero__video-play" type="button" aria-label="Přehrát showreel" data-hero-play>
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
+  </button>
 
   <div class="hero__veil" aria-hidden="true"></div>
   <div class="hero__curtain hero__curtain--l" aria-hidden="true"></div>
@@ -104,6 +108,27 @@ import { cs } from '../utils/typo.js';
     inset: 0;
     z-index: 1;
   }
+  /* Fallback, když prohlížeč zablokuje autoplay: nenápadné play tlačítko v rohu hero */
+  .hero__video-play {
+    position: absolute;
+    right: clamp(1rem, 3vw, 2.2rem);
+    bottom: clamp(1rem, 3vw, 2.2rem);
+    z-index: 3;
+    display: none;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    background: rgba(6, 6, 6, 0.55);
+    color: #fff;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: background 0.2s, transform 0.2s;
+  }
+  .hero__video-play:hover { background: rgba(228, 6, 7, 0.85); transform: scale(1.06); }
+  .scena-hero.video-paused .hero__video-play { display: grid; }
   html.enhanced :global(.hero__drift) {
     animation: hero-drift 26s ease-in-out infinite alternate;
   }
@@ -373,6 +398,7 @@ import { cs } from '../utils/typo.js';
     .hero__bg :global(img) { object-position: 72% 30%; }
     /* Na portrétních telefonech video nehraje — zůstává ostrý 9:16 výřez fotky */
     .hero__bg :global(.hero__video) { display: none; }
+    .hero__video-play { display: none !important; }
   }
   @media (max-width: 560px) {
     .hero__eyebrow { letter-spacing: 0.24em; align-items: flex-start; }
@@ -392,7 +418,8 @@ import { cs } from '../utils/typo.js';
 
 <script is:inline>
   (function () {
-    var bg = document.querySelector('.scena-hero .hero__bg');
+    var hero = document.querySelector('.scena-hero');
+    var bg = hero && hero.querySelector('.hero__bg');
     if (!bg) return;
     var v = bg.querySelector('video.hero__video');
     if (!v) return;
@@ -402,9 +429,15 @@ import { cs } from '../utils/typo.js';
       try { v.pause(); } catch (e) {}
       return;
     }
+    var playBtn = hero.querySelector('[data-hero-play]');
+    var reveal = function () { hero.classList.remove('video-paused'); };
+    v.addEventListener('playing', reveal);
     // Video je viditelné vždy (poster = fotka); tady jen pojistka pro autoplay
     v.muted = true;
     var p = v.play();
-    if (p && p.catch) p.catch(function () { /* autoplay blokován → zůstává poster */ });
+    if (p && p.catch) p.catch(function () { hero.classList.add('video-paused'); });
+    if (playBtn) playBtn.addEventListener('click', function () {
+      v.play().then(reveal).catch(function () {});
+    });
   })();
 </script>
