@@ -400,8 +400,11 @@ import { cs } from '../utils/typo.js';
   /* Portrétní telefon dostává výřez 9:16 (hero-N-portrait), takže děj leží u pravého okraje výřezu */
   @media (max-width: 760px) and (orientation: portrait) {
     .hero__bg :global(img) { object-position: 72% 30%; }
-    /* Video hraje i na portrétních telefonech — cover ořízne 16:9 na výřez s akcí */
-    .hero__bg :global(.hero__video) { object-position: 72% 30%; }
+    /* Mobil: celý 16:9 záběr (contain), vycentrovaný — ať je vidět celá akce */
+    .hero__bg :global(.hero__video) {
+      object-fit: contain;
+      object-position: 50% 50%;
+    }
   }
   @media (max-width: 560px) {
     .hero__eyebrow { letter-spacing: 0.24em; align-items: flex-start; }
@@ -423,33 +426,11 @@ import { cs } from '../utils/typo.js';
   (function () {
     var hero = document.querySelector('.scena-hero');
     var bg = hero && hero.querySelector('.hero__bg');
-    if (!bg) return;
-    var v = bg.querySelector('video.hero__video');
-    if (!v) return;
-    // Respektuj omezení pohybu: video nenahrávej, zůstává fotka
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      v.removeAttribute('autoplay');
-      try { v.pause(); } catch (e) {}
-      return;
-    }
-    var playBtn = hero.querySelector('[data-hero-play]');
-    var reveal = function () { hero.classList.remove('video-paused'); };
-    v.addEventListener('playing', reveal);
-    // Video je viditelné vždy (poster = fotka); tady jen pojistka pro autoplay
-    v.muted = true;
-    var tryPlay = function () {
-      var p = v.play();
-      if (p && p.catch) p.catch(function () { hero.classList.add('video-paused'); });
-    };
-    tryPlay();
-    if (playBtn) playBtn.addEventListener('click', tryPlay);
-    // Když prohlížeč autoplay zablokuje, zkusí se znovu při první interakci se stránkou
-    var kick = function () { if (v.paused) tryPlay(); };
-    ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) {
-      window.addEventListener(ev, kick, { once: true, passive: true });
-    });
+    var v = bg ? bg.querySelector('video.hero__video') : null;
+    var playBtn = hero ? hero.querySelector('[data-hero-play]') : null;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Diagnostika: ?debug-video vypíše stav přehrávače + zelený rámeček a test play()
+    // Diagnostika: ?debug-video — musí běžet VŽDY, i když se video nepřehrává
     if (location.search.indexOf('debug-video') !== -1) {
       var wrap = document.createElement('div');
       wrap.style.cssText = 'position:fixed;z-index:99999;left:8px;top:8px;max-width:92vw;padding:10px 12px;background:rgba(0,0,0,.9);border:1px solid #555;border-radius:6px';
@@ -459,8 +440,9 @@ import { cs } from '../utils/typo.js';
       testBtn.textContent = '▶ test play()';
       testBtn.style.cssText = 'margin-top:8px;padding:6px 10px;font:12px monospace;background:#0a0;color:#fff;border:0;border-radius:4px;cursor:pointer';
       var note = '';
-      v.style.outline = '3px solid #0f0';
+      if (v) v.style.outline = '3px solid #0f0';
       testBtn.addEventListener('click', function () {
+        if (!v) { note = 'no video element'; return; }
         var p;
         try { p = v.play(); } catch (e) { note = 'throw ' + e.name; return; }
         if (p && p.then) p.then(function () { note = 'play() OK'; }).catch(function (e) { note = 'play() FAIL ' + e.name + ': ' + e.message; });
@@ -470,6 +452,7 @@ import { cs } from '../utils/typo.js';
       wrap.appendChild(testBtn);
       document.body.appendChild(wrap);
       var tick = function () {
+        if (!v) { pre.textContent = 'NO VIDEO ELEMENT\nreduce=' + reduce; setTimeout(tick, 600); return; }
         var cs = getComputedStyle(v);
         var b = v.getBoundingClientRect();
         var el = document.elementFromPoint(window.innerWidth / 2, window.innerHeight * 0.6);
@@ -480,10 +463,10 @@ import { cs } from '../utils/typo.js';
           'display=' + cs.display + ' opacity=' + cs.opacity + ' z=' + cs.zIndex + ' pos=' + cs.position,
           'rect=' + Math.round(b.x) + ',' + Math.round(b.y) + ' ' + Math.round(b.width) + 'x' + Math.round(b.height),
           'vw=' + window.innerWidth + ' vh=' + window.innerHeight + ' dpr=' + window.devicePixelRatio,
-          'reduced=' + window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+          'reduced=' + reduce,
           'canMP4=' + v.canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"') + ' canWEBM=' + v.canPlayType('video/webm; codecs="vp9, opus"'),
           'src=' + v.currentSrc.split('/').pop() + ' buffered=' + (v.buffered.length ? v.buffered.end(0).toFixed(1) : 0),
-          'heroClass=' + hero.className + ' btn=' + (playBtn ? getComputedStyle(playBtn).display : '-'),
+          'heroClass=' + (hero ? hero.className : '-') + ' btn=' + (playBtn ? getComputedStyle(playBtn).display : '-'),
           'topEl@center=' + (el ? el.tagName + '.' + el.className : '-'),
           'note=' + note
         ].join('\n');
@@ -491,5 +474,28 @@ import { cs } from '../utils/typo.js';
       };
       tick();
     }
+
+    if (!v) return;
+    v.muted = true;
+    var reveal = function () { if (hero) hero.classList.remove('video-paused'); };
+    v.addEventListener('playing', reveal);
+    var tryPlay = function () {
+      var p = v.play();
+      if (p && p.catch) p.catch(function () { if (hero) hero.classList.add('video-paused'); });
+    };
+    if (reduce) {
+      // Respektuj omezení pohybu: nepřehrávej samo, ale nabídni ruční spuštění
+      v.removeAttribute('autoplay');
+      try { v.pause(); } catch (e) {}
+      if (hero) hero.classList.add('video-paused');
+    } else {
+      tryPlay();
+      // Když prohlížeč autoplay blokuje, zkusí se znovu při první interakci
+      var kick = function () { if (v.paused) tryPlay(); };
+      ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) {
+        window.addEventListener(ev, kick, { once: true, passive: true });
+      });
+    }
+    if (playBtn) playBtn.addEventListener('click', tryPlay);
   })();
 </script>
