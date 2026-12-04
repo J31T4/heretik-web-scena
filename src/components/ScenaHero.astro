@@ -483,19 +483,13 @@ import { cs } from '../utils/typo.js';
       var p = v.play();
       if (p && p.catch) p.catch(function () { if (hero) hero.classList.add('video-paused'); });
     };
-    if (reduce) {
-      // Respektuj omezení pohybu: nepřehrávej samo, ale nabídni ruční spuštění
-      v.removeAttribute('autoplay');
-      try { v.pause(); } catch (e) {}
-      if (hero) hero.classList.add('video-paused');
-    } else {
-      tryPlay();
-      // Když prohlížeč autoplay blokuje, zkusí se znovu při první interakci
-      var kick = function () { if (v.paused) tryPlay(); };
-      ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) {
-        window.addEventListener(ev, kick, { once: true, passive: true });
-      });
-    }
+    // Showreel se přehrává vždy — i při prefers-reduced-motion (web je na něm postavený)
+    tryPlay();
+    // Když prohlížeč autoplay blokuje, zkusí se znovu při první interakci
+    var kick = function () { if (v.paused) tryPlay(); };
+    ['pointerdown', 'touchstart', 'keydown', 'scroll'].forEach(function (ev) {
+      window.addEventListener(ev, kick, { once: true, passive: true });
+    });
     if (playBtn) playBtn.addEventListener('click', tryPlay);
   })();
 </script>
