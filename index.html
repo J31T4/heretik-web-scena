@@ -33,16 +33,31 @@
       window.addEventListener(ev, kick, { once: true, passive: true });
     });
 
-    // Diagnostika: ?debug-video vypíše stav přehrávače do rohu stránky
+    // Diagnostika: ?debug-video vypíše stav přehrávače + zelený rámeček a test play()
     if (location.search.indexOf('debug-video') !== -1) {
-      var box = document.createElement('pre');
-      box.style.cssText = 'position:fixed;z-index:99999;left:8px;top:8px;max-width:92vw;margin:0;padding:10px 12px;background:rgba(0,0,0,.88);color:#7cf;font:12px/1.45 monospace;white-space:pre-wrap;border:1px solid #555;border-radius:6px';
-      document.body.appendChild(box);
+      var wrap = document.createElement('div');
+      wrap.style.cssText = 'position:fixed;z-index:99999;left:8px;top:8px;max-width:92vw;padding:10px 12px;background:rgba(0,0,0,.9);border:1px solid #555;border-radius:6px';
+      var pre = document.createElement('pre');
+      pre.style.cssText = 'margin:0;color:#7cf;font:12px/1.45 monospace;white-space:pre-wrap';
+      var testBtn = document.createElement('button');
+      testBtn.textContent = '▶ test play()';
+      testBtn.style.cssText = 'margin-top:8px;padding:6px 10px;font:12px monospace;background:#0a0;color:#fff;border:0;border-radius:4px;cursor:pointer';
+      var note = '';
+      v.style.outline = '3px solid #0f0';
+      testBtn.addEventListener('click', function () {
+        var p;
+        try { p = v.play(); } catch (e) { note = 'throw ' + e.name; return; }
+        if (p && p.then) p.then(function () { note = 'play() OK'; }).catch(function (e) { note = 'play() FAIL ' + e.name + ': ' + e.message; });
+        else note = 'no promise';
+      });
+      wrap.appendChild(pre);
+      wrap.appendChild(testBtn);
+      document.body.appendChild(wrap);
       var tick = function () {
         var cs = getComputedStyle(v);
         var b = v.getBoundingClientRect();
         var el = document.elementFromPoint(window.innerWidth / 2, window.innerHeight * 0.6);
-        box.textContent = [
+        pre.textContent = [
           'readyState=' + v.readyState + ' networkState=' + v.networkState,
           'paused=' + v.paused + ' t=' + v.currentTime.toFixed(2) + ' muted=' + v.muted + ' vol=' + v.volume,
           'error=' + (v.error ? v.error.code + ':' + v.error.message : 'null'),
@@ -53,7 +68,8 @@
           'canMP4=' + v.canPlayType('video/mp4; codecs="avc1.640028, mp4a.40.2"') + ' canWEBM=' + v.canPlayType('video/webm; codecs="vp9, opus"'),
           'src=' + v.currentSrc.split('/').pop() + ' buffered=' + (v.buffered.length ? v.buffered.end(0).toFixed(1) : 0),
           'heroClass=' + hero.className + ' btn=' + (playBtn ? getComputedStyle(playBtn).display : '-'),
-          'topEl@center=' + (el ? el.tagName + '.' + el.className : '-')
+          'topEl@center=' + (el ? el.tagName + '.' + el.className : '-'),
+          'note=' + note
         ].join('\n');
         setTimeout(tick, 400);
       };
