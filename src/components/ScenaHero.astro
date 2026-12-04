@@ -97,15 +97,13 @@ import { cs } from '../utils/typo.js';
     object-fit: cover;
     object-position: 62% 30%;
   }
-  /* Showreel leží nad fotkou; bez JS zůstává viditelný, s JS se prolne až když hraje */
+  /* Showreel leží nad fotkou; poster = fotka, takže do prvního framu není vidět rozdíl.
+     Žádné skrývání přes JS — video je viditelné vždy (když nejde přehrát, zůstane poster). */
   .hero__bg :global(.hero__video) {
     position: absolute;
     inset: 0;
     z-index: 1;
-    transition: opacity 0.9s var(--ease);
   }
-  html.enhanced .hero__bg:not(.is-ready) :global(.hero__video) { opacity: 0; }
-  .hero__bg.is-ready :global(.hero__video) { opacity: 1; }
   html.enhanced :global(.hero__drift) {
     animation: hero-drift 26s ease-in-out infinite alternate;
   }
@@ -404,10 +402,9 @@ import { cs } from '../utils/typo.js';
       try { v.pause(); } catch (e) {}
       return;
     }
-    var show = function () { bg.classList.add('is-ready'); };
-    if (v.readyState >= 3) show();
-    else v.addEventListener('canplay', show, { once: true });
+    // Video je viditelné vždy (poster = fotka); tady jen pojistka pro autoplay
+    v.muted = true;
     var p = v.play();
-    if (p && p.catch) p.catch(function () { /* autoplay blokován → zůstává fotka */ });
+    if (p && p.catch) p.catch(function () { /* autoplay blokován → zůstává poster */ });
   })();
 </script>
