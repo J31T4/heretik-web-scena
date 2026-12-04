@@ -5,7 +5,6 @@ import ScenaPageHero from '../components/ScenaPageHero.astro';
 import ScenaFooter from '../components/ScenaFooter.astro';
 import ScenaCTA from '../components/ScenaCTA.astro';
 import Picture from '../components/Picture.astro';
-import Blade from '../components/Blade.astro';
 import { cs } from '../utils/typo.js';
 ---
 
@@ -69,18 +68,9 @@ import { cs } from '../utils/typo.js';
         <div class="about__text reveal">
           <p class="kicker"><span class="kicker__act">2. scéna</span><span class="kicker__label">Řemeslo</span></p>
           <h2 class="section-title about__title">Šermířská škola</h2>
-          <p class="about__lead">{cs('V nácviku nám pomáhají dochované učebnice starých šermířských mistrů i různé školy šermu. Absolvovali jsme také několik seminářů vedených zkušeným lektorem Martinem Turečkem, který navazuje na odkaz šermířského mistra Petra Kozy.')}</p>
+          <p class="about__lead">{cs('V nácviku nám pomáhají dochované učebnice starých šermířských mistrů i různé školy šermu. Absolvovali jsme také několik seminářů vedených zkušeným lektorem a mistrem Martinem Turečkem, který navazuje na odkaz šermířského mistra Petra Kozy.')}</p>
         </div>
       </div>
-    </section>
-
-    <section class="about-pull paper section">
-      <div class="container">
-        <Blade center class="reveal" />
-        <blockquote class="about-pull__text reveal">{cs('Šerm není jen bojové umění – je to forma choreografického vystoupení, kde každý pohyb, každá pozice a každý výraz má svůj význam.')}</blockquote>
-        <p class="about-pull__by reveal">SHŠ Heretik</p>
-      </div>
-      <div class="grain" aria-hidden="true"></div>
     </section>
 
     <section class="about-block section section--framed">

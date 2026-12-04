@@ -4,9 +4,7 @@ import ScenaHeader from '../components/ScenaHeader.astro';
 import ScenaPageHero from '../components/ScenaPageHero.astro';
 import ScenaFooter from '../components/ScenaFooter.astro';
 import { socialLinks, contactEmail } from '../data/site.js';
-import Picture from '../components/Picture.astro';
 import { cs } from '../utils/typo.js';
-import { page } from '../utils/paths.js';
 ---
 
 <ScenaLayout
@@ -100,20 +98,6 @@ import { page } from '../utils/paths.js';
             <p class="info-card__label">Kde nás najdete</p>
             <p class="info-card__value">Mohelnice</p>
             <p class="info-card__text">Česká republika · rádi cestujeme po celé zemi</p>
-          </div>
-
-          <div class="info-card" data-reveal>
-            <p class="info-card__label">Co umíme</p>
-            <ul class="info-list">
-              <li>{cs('Městské slavnosti a historické dny')}</li>
-              <li>{cs('Plesy a firemní večírky')}</li>
-              <li>{cs('Oslavy narozenin')}</li>
-              <li>{cs('Dětské tábory a program pro ZŠ')}</li>
-            </ul>
-            <a href={page('/akce')} class="link-more link-u">
-              <span class="link-u__t">Všechna vystoupení</span>
-              <span class="link-more__arrow" aria-hidden="true">→</span>
-            </a>
           </div>
         </aside>
       </div>
