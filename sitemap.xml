@@ -1,18 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://j31t4.github.io/heretik-web-scena/</loc>
-  </url>
-  <url>
-    <loc>https://j31t4.github.io/heretik-web-scena/o-nas/</loc>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://j31t4.github.io/heretik-web-scena/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://j31t4.github.io/heretik-web-scena/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://j31t4.github.io/heretik-web-scena/"/>
   </url>
   <url>
     <loc>https://j31t4.github.io/heretik-web-scena/akce/</loc>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://j31t4.github.io/heretik-web-scena/akce/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://j31t4.github.io/heretik-web-scena/en/performances/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://j31t4.github.io/heretik-web-scena/akce/"/>
+  </url>
+  <url>
+    <loc>https://j31t4.github.io/heretik-web-scena/o-nas/</loc>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://j31t4.github.io/heretik-web-scena/o-nas/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://j31t4.github.io/heretik-web-scena/en/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://j31t4.github.io/heretik-web-scena/o-nas/"/>
   </url>
   <url>
     <loc>https://j31t4.github.io/heretik-web-scena/galerie/</loc>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://j31t4.github.io/heretik-web-scena/galerie/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://j31t4.github.io/heretik-web-scena/en/gallery/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://j31t4.github.io/heretik-web-scena/galerie/"/>
   </url>
   <url>
     <loc>https://j31t4.github.io/heretik-web-scena/kontakt/</loc>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://j31t4.github.io/heretik-web-scena/kontakt/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://j31t4.github.io/heretik-web-scena/en/contact/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://j31t4.github.io/heretik-web-scena/kontakt/"/>
+  </url>
+  <url>
+    <loc>https://j31t4.github.io/heretik-web-scena/en/</loc>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://j31t4.github.io/heretik-web-scena/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://j31t4.github.io/heretik-web-scena/en/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://j31t4.github.io/heretik-web-scena/"/>
+  </url>
+  <url>
+    <loc>https://j31t4.github.io/heretik-web-scena/en/performances/</loc>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://j31t4.github.io/heretik-web-scena/akce/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://j31t4.github.io/heretik-web-scena/en/performances/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://j31t4.github.io/heretik-web-scena/akce/"/>
+  </url>
+  <url>
+    <loc>https://j31t4.github.io/heretik-web-scena/en/about/</loc>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://j31t4.github.io/heretik-web-scena/o-nas/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://j31t4.github.io/heretik-web-scena/en/about/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://j31t4.github.io/heretik-web-scena/o-nas/"/>
+  </url>
+  <url>
+    <loc>https://j31t4.github.io/heretik-web-scena/en/gallery/</loc>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://j31t4.github.io/heretik-web-scena/galerie/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://j31t4.github.io/heretik-web-scena/en/gallery/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://j31t4.github.io/heretik-web-scena/galerie/"/>
+  </url>
+  <url>
+    <loc>https://j31t4.github.io/heretik-web-scena/en/contact/</loc>
+    <xhtml:link rel="alternate" hreflang="cs" href="https://j31t4.github.io/heretik-web-scena/kontakt/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://j31t4.github.io/heretik-web-scena/en/contact/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://j31t4.github.io/heretik-web-scena/kontakt/"/>
   </url>
 </urlset>
