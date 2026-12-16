@@ -1,0 +1,32 @@
+---
+import ScenaLayout from '../layouts/ScenaLayout.astro';
+import ScenaHeader from '../components/ScenaHeader.astro';
+import ScenaHero from '../components/ScenaHero.astro';
+import ScenaInstagram from '../components/ScenaInstagram.astro';
+import ScenaShows from '../components/ScenaShows.astro';
+import ScenaQuote from '../components/ScenaQuote.astro';
+import ScenaGallery from '../components/ScenaGallery.astro';
+import ScenaCTA from '../components/ScenaCTA.astro';
+import ScenaFooter from '../components/ScenaFooter.astro';
+import { useTranslations } from '../i18n/index.js';
+
+interface Props {
+  lang?: 'cs' | 'en';
+}
+
+const { lang = 'cs' } = Astro.props;
+const t = useTranslations(lang).pages.home;
+---
+
+<ScenaLayout title={t.title} description={t.description} lang={lang} route="home">
+  <ScenaHeader lang={lang} route="home" />
+  <main id="obsah">
+    <ScenaHero lang={lang} />
+    <ScenaShows lang={lang} />
+    <ScenaQuote lang={lang} />
+    <ScenaGallery lang={lang} />
+    <ScenaInstagram lang={lang} />
+    <ScenaCTA lang={lang} />
+  </main>
+  <ScenaFooter lang={lang} />
+</ScenaLayout>

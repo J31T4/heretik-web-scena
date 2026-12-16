@@ -6,6 +6,8 @@ import { localizedHref, useTranslations } from '../i18n/index.js';
 
 interface Props {
   lang?: 'cs' | 'en';
+  /** Klíč stránky z ROUTES — pro přepínač jazyka */
+  route?: string;
 }
 
 const { lang = 'cs' } = Astro.props;

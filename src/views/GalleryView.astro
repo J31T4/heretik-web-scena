@@ -1,0 +1,45 @@
+---
+import ScenaLayout from '../layouts/ScenaLayout.astro';
+import ScenaHeader from '../components/ScenaHeader.astro';
+import ScenaPageHero from '../components/ScenaPageHero.astro';
+import ScenaGallery from '../components/ScenaGallery.astro';
+import ScenaFooter from '../components/ScenaFooter.astro';
+import ScenaCTA from '../components/ScenaCTA.astro';
+import { galleryCount } from '../data/gallery.js';
+import { useTranslations } from '../i18n/index.js';
+
+interface Props {
+  lang?: 'cs' | 'en';
+}
+
+const { lang = 'cs' } = Astro.props;
+const t = useTranslations(lang).pages.gallery;
+---
+
+<ScenaLayout
+  title={t.title}
+  image={{ src: '/images/opt/gallery-21.jpg', width: 1400, height: 932, alt: t.imageAlt }}
+  description={t.description}
+  lang={lang}
+  route="gallery"
+>
+  <ScenaHeader lang={lang} route="gallery" />
+  <main id="obsah">
+    <ScenaPageHero
+      lang={lang}
+      variant="minimal"
+      act={t.hero.act}
+      label={t.hero.label}
+      title={t.hero.title}
+      subtitle={t.hero.subtitle}
+      emblem={{ value: String(galleryCount), caption: t.hero.emblemCaption }}
+    />
+    <ScenaGallery lang={lang} act="" extended />
+    <ScenaCTA
+      lang={lang}
+      title={t.ctaTitle}
+      titleAccent={t.ctaTitleAccent}
+    />
+  </main>
+  <ScenaFooter lang={lang} />
+</ScenaLayout>

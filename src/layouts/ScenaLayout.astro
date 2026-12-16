@@ -17,6 +17,8 @@ interface Props {
   image?: { src: string; width: number; height: number; alt: string };
   /** Jazyk stránky (default cs) */
   lang?: 'cs' | 'en';
+  /** Klíč stránky z ROUTES (home, about, performances, gallery, contact, notFound) — pro přepínač jazyka a hreflang */
+  route?: string;
 }
 
 const { title, lang = 'cs', noindex = false, fab = true } = Astro.props;

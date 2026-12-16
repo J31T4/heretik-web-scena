@@ -1,0 +1,369 @@
+---
+import ScenaLayout from '../layouts/ScenaLayout.astro';
+import ScenaHeader from '../components/ScenaHeader.astro';
+import ScenaPageHero from '../components/ScenaPageHero.astro';
+import ScenaFooter from '../components/ScenaFooter.astro';
+import { socialLinks, contactEmail } from '../data/site.js';
+import { typo, useTranslations } from '../i18n/index.js';
+
+interface Props {
+  lang?: 'cs' | 'en';
+}
+
+const { lang = 'cs' } = Astro.props;
+const t = useTranslations(lang).pages.contact;
+const fmt = typo(lang);
+---
+
+<ScenaLayout
+  title={t.title}
+  image={{ src: '/images/opt/gallery-15.jpg', width: 1400, height: 646, alt: t.imageAlt }}
+  description={t.description}
+  fab={false}
+  lang={lang}
+  route="contact"
+>
+  <ScenaHeader lang={lang} route="contact" />
+  <main id="obsah">
+    <ScenaPageHero
+      lang={lang}
+      variant="standard"
+      act={t.hero.act}
+      label={t.hero.label}
+      title={t.hero.title}
+      subtitle={t.hero.subtitle}
+      image={{
+        jpg: '/images/opt/gallery-15.jpg',
+        alt: '',
+        position: 'mid',
+        w: 1400,
+        h: 646,
+      }}
+    />
+
+    <section class="section scena-contact">
+      <div class="container contact__grid">
+        <div class="contact__main reveal">
+          <p class="kicker"><span class="kicker__label">{t.kicker}</span></p>
+          <h2 class="section-title contact__heading">{fmt(t.heading)}</h2>
+          <div class="contact__lead">
+          <p class="contact__intro">{fmt(t.intro[0])}</p>
+          <p class="contact__intro">{fmt(t.intro[1])}</p>
+          </div>
+
+          <div class="contact__mail spot">
+            <p class="contact__mail-label">
+              <span class="contact__email-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="m3.5 6.5 8.5 6.5 8.5-6.5" />
+                </svg>
+              </span>
+              {t.mailLabel}
+            </p>
+            <a href={`mailto:${contactEmail}`} class="contact__mail-link">{contactEmail}</a>
+            <button type="button" class="contact__copy" data-copy={contactEmail} data-copy-status="copyStatus">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="11" height="11" rx="2" />
+                <path d="M5 15V6a2 2 0 0 1 2-2h8" />
+              </svg>
+              <span data-copy-label>{t.copy}</span>
+            </button>
+            <p class="sr-only" id="copyStatus" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="contact__social">
+            {socialLinks.map((social) => (
+              <a
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="contact__social-card"
+                aria-label={social.ariaLabel}
+              >
+                <span class="contact__social-icon" aria-hidden="true">
+                  {social.id === 'facebook' ? (
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+                      <path d="M14 8.5V7a1.5 1.5 0 0 1 1.5-1.5H17V2.5h-2.5A4.5 4.5 0 0 0 10 7v1.5H7.5V12H10v9.5h4V12h2.8l.7-3.5H14z" />
+                    </svg>
+                  ) : (
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8">
+                      <rect x="3" y="3" width="18" height="18" rx="5" />
+                      <circle cx="12" cy="12" r="4.2" />
+                      <circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none" />
+                    </svg>
+                  )}
+                </span>
+                <span class="contact__social-body">
+                  <span class="contact__social-name">{social.name}</span>
+                  <span class="contact__social-handle">{social.handle}</span>
+                </span>
+                <span class="contact__social-arrow" aria-hidden="true">→</span>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <aside class="contact__side">
+          <div class="info-card" data-reveal>
+            <p class="info-card__label">{t.info.label}</p>
+            <p class="info-card__value">{t.info.value}</p>
+            <p class="info-card__text">{t.info.text}</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+  <ScenaFooter lang={lang} />
+</ScenaLayout>
+
+<style>
+  .scena-contact { background: var(--bg-0); }
+
+  .contact__grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: clamp(2.5rem, 6vw, 5rem);
+    align-items: start;
+  }
+
+  .contact__heading {
+    font-size: clamp(2.2rem, 4.4vw, 3.4rem);
+    margin-bottom: var(--sp-5);
+  }
+
+  /* Oba odstavce pod jednou svislou linkou (jeden blok) */
+  .contact__lead {
+    border-left: 3px solid var(--crimson);
+    padding-left: var(--sp-5);
+  }
+  .contact__intro {
+    font-size: 1.08rem;
+    line-height: 1.8;
+    color: var(--ink-2);
+  }
+  .contact__intro + .contact__intro { margin-top: var(--sp-4); }
+
+  .contact__social {
+    display: grid;
+    gap: var(--sp-4);
+    margin-top: var(--sp-6);
+  }
+
+  .contact__mail {
+    position: relative;
+    margin-top: var(--sp-6);
+    padding: var(--sp-6);
+    background: var(--bg-2);
+    border: 1px solid var(--line-2);
+    border-top: 2px solid var(--crimson);
+    box-shadow: var(--edge-light), var(--shadow-card);
+  }
+  .contact__mail-label {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: var(--sp-3);
+    font-family: var(--font-ui);
+    font-size: var(--fs-micro);
+    font-weight: 600;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .contact__mail-link {
+    position: relative;
+    z-index: 3;
+    display: inline-block;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 3.3vw, 2.15rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    word-break: break-word;
+    padding-block: 0.25rem;
+    background: linear-gradient(var(--crimson), var(--crimson)) left bottom / 0 2px no-repeat;
+    transition: background-size var(--t-med) var(--ease-out), color var(--t-fast) var(--ease);
+  }
+  .contact__mail-link:focus-visible { background-size: 100% 2px; color: var(--accent-text); }
+  @media (hover: hover) and (pointer: fine) {
+    .contact__mail-link:hover { background-size: 100% 2px; color: var(--accent-text); }
+  }
+  .contact__copy {
+    position: relative;
+    z-index: 3;
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: var(--sp-4);
+    padding: 0.7rem 1.1rem;
+    min-height: 44px;
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    border: 1px solid var(--line-2);
+    transition: color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+  }
+  html.js .contact__copy { display: inline-flex; }
+  .contact__copy:hover,
+  .contact__copy:focus-visible,
+  .contact__copy.is-done {
+    color: var(--ink);
+    border-color: var(--crimson);
+    background: rgba(228, 6, 7, 0.08);
+  }
+  .contact__email-icon { color: var(--gold); display: inline-flex; flex-shrink: 0; }
+
+  .contact__social-card {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-5);
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    padding: var(--sp-5);
+    min-height: 84px;
+    box-shadow: var(--edge-light), var(--shadow-card);
+    position: relative;
+    overflow: hidden;
+    transition: border-color var(--t-med) var(--ease), transform var(--t-med) var(--ease-out), background var(--t-med) var(--ease);
+  }
+  .contact__social-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--crimson);
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition: transform var(--t-med) var(--ease-out);
+  }
+  .contact__social-card:focus-visible {
+    border-color: rgba(228, 6, 7, 0.5);
+    background: var(--bg-3);
+    transform: translateY(-4px);
+  }
+  .contact__social-card:focus-visible::before { transform: scaleY(1); }
+  @media (hover: hover) and (pointer: fine) {
+    .contact__social-card:hover {
+      border-color: rgba(228, 6, 7, 0.5);
+      background: var(--bg-3);
+      box-shadow: var(--edge-light), var(--shadow-card-hover);
+      transform: translateY(-4px);
+    }
+    .contact__social-card:hover::before { transform: scaleY(1); }
+  }
+
+  .contact__social-icon {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--steel);
+    border: 1px solid var(--line-2);
+    transition: color var(--t-med) var(--ease), border-color var(--t-med) var(--ease);
+  }
+  .contact__social-card:focus-visible .contact__social-icon {
+    color: var(--accent-text);
+    border-color: var(--crimson);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .contact__social-card:hover .contact__social-icon {
+      color: var(--accent-text);
+      border-color: var(--crimson);
+    }
+  }
+
+  .contact__social-body { display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+  .contact__social-name {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .contact__social-handle {
+    font-family: var(--font-ui);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .contact__social-arrow {
+    margin-left: auto;
+    font-size: 1.3rem;
+    color: var(--ink-3);
+    transition: transform var(--t-med) var(--ease-out), color var(--t-med) var(--ease);
+  }
+  .contact__social-card:focus-visible .contact__social-arrow {
+    transform: translateX(5px);
+    color: var(--accent-text);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .contact__social-card:hover .contact__social-arrow {
+      transform: translateX(5px);
+      color: var(--accent-text);
+    }
+  }
+
+  .contact__side { display: flex; flex-direction: column; gap: var(--sp-5); position: sticky; top: 110px; }
+
+  .info-card {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-top: 2px solid var(--crimson);
+    box-shadow: var(--edge-light), var(--shadow-card);
+    padding: var(--sp-6);
+  }
+  .info-card .link-more { margin-top: var(--sp-4); }
+  .info-card__label {
+    font-family: var(--font-ui);
+    font-size: var(--fs-micro);
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: var(--sp-4);
+  }
+  .info-card__value {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    font-weight: 500;
+    margin-bottom: var(--sp-2);
+  }
+  .info-card__text { font-size: 0.92rem; color: var(--ink-3); }
+
+  .info-list li {
+    padding: 0.7rem 0 0.7rem 1.4rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-2);
+    font-size: 0.95rem;
+    position: relative;
+  }
+  .info-list li::before {
+    content: '◆';
+    position: absolute;
+    left: 0;
+    top: 0.95rem;
+    color: var(--crimson);
+    font-size: 0.55rem;
+  }
+  .info-list li:last-child { border-bottom: none; }
+
+  @media (max-width: 560px) {
+    .contact__mail { padding: var(--sp-5); }
+    .contact__mail-link { font-size: 4.9vw; }
+  }
+  @media (max-width: 960px) {
+    .contact__grid { grid-template-columns: 1fr; }
+    .contact__side { position: static; }
+  }
+</style>
