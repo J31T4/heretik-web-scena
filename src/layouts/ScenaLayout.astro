@@ -3,7 +3,8 @@ import '../styles/scena.css';
 import '../styles/scena-components.css';
 import BookingButton from '../components/BookingButton.astro';
 import { asset } from '../utils/paths.js';
-import { LOCALE_META, useTranslations } from '../i18n/index.js';
+import { LOCALES, LOCALE_META, DEFAULT_LOCALE, useTranslations } from '../i18n/index.js';
+import { INDEXABLE_ROUTES, alternateLang, localizedHref } from '../i18n/routes.js';
 import { contactEmail, socialLinks } from '../data/site.js';
 
 interface Props {
@@ -21,7 +22,7 @@ interface Props {
   route?: string;
 }
 
-const { title, lang = 'cs', noindex = false, fab = true } = Astro.props;
+const { title, lang = 'cs', route, noindex = false, fab = true } = Astro.props;
 const t = useTranslations(lang);
 const localeMeta = LOCALE_META[lang] ?? LOCALE_META.cs;
 
@@ -38,7 +39,17 @@ const { description = DEFAULT_DESCRIPTION, image = DEFAULT_IMAGE } = Astro.props
 // (produkce https://shsheretik.cz, GitHub Pages https://j31t4.github.io + base).
 const siteURL = Astro.site ?? new URL('https://shsheretik.cz');
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
-const canonicalURL = new URL(Astro.url.pathname, siteURL);
+const absoluteURL = (pathname) => new URL(pathname, siteURL);
+// Canonical i hreflang vychází ze stejné route mapy; bez route fallback na vlastní pathname.
+const canonicalURL = absoluteURL(route ? localizedHref(route, lang) : Astro.url.pathname);
+const hasAlternates = !noindex && INDEXABLE_ROUTES.includes(route);
+const hreflangAlternates = hasAlternates
+  ? [
+      ...LOCALES.map((l) => ({ hreflang: LOCALE_META[l].hreflang, href: absoluteURL(localizedHref(route, l)) })),
+      { hreflang: 'x-default', href: absoluteURL(localizedHref(route, DEFAULT_LOCALE)) },
+    ]
+  : [];
+const alternateOgLocale = LOCALE_META[alternateLang(lang)].ogLocale;
 const socialImageURL = new URL(`${basePath}${image.src}`, siteURL);
 
 // Title bez dvojitého názvu webu (title už může obsahovat „SHŠ Heretik“).
@@ -77,6 +88,7 @@ const organizationJsonLd = {
   <meta property="og:description" content={description} />
   <meta property="og:type" content="website" />
   <meta property="og:locale" content={localeMeta.ogLocale} />
+  {hasAlternates && <meta property="og:locale:alternate" content={alternateOgLocale} />}
   <meta property="og:site_name" content="SHŠ Heretik" />
   <meta property="og:image" content={socialImageURL} />
   <meta property="og:image:width" content={String(image.width)} />
@@ -87,6 +99,7 @@ const organizationJsonLd = {
   <meta name="twitter:image" content={socialImageURL} />
   <meta name="twitter:image:alt" content={image.alt} />
   {!noindex && <link rel="canonical" href={canonicalURL} />}
+  {hreflangAlternates.map((alt) => <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />)}
   <link rel="icon" type="image/svg+xml" href={asset('/favicon.svg')} />
   <link rel="manifest" href={asset('/site.webmanifest')} />
   {/* Preload jen kritických řezů: Fraunces (nadpisy/hero, latin + latin-ext) a Inter (tělo, latin) */}
