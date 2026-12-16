@@ -83,8 +83,10 @@ heretik-web/
 ├── src/
 │   ├── components/      # Header, Footer, Hero, Picture, Instagram feed, atd.
 │   ├── data/            # Sdílená data (site.js – navigace, kontakty, sociální sítě; gallery.js – fotky galerie)
+│   ├── i18n/            # Slovníky cs/en, mapa URL, jazyková konfigurace, runtime stringy pro JS
 │   ├── layouts/         # ScenaLayout (hlavní layout)
-│   ├── pages/           # Domů, O nás, Akce, Galerie, Kontakt, 404, robots.txt, sitemap.xml
+│   ├── pages/           # Tenké obálky stránek (CS) + en/ (EN), robots.txt, sitemap.xml
+│   ├── views/           # Obsah stránek (HomeView, AboutView, …) s prop lang
 │   ├── scripts/         # site.js, reveal.js (progresivní vylepšení)
 │   ├── styles/          # scena.css (tokeny + základ), scena-components.css (kicker, pergamen, FAB, .link-u, .link-more)
 │   └── utils/           # paths.js (base-prefix), typo.js (česká mikrotypografie)
@@ -146,9 +148,31 @@ vynutí tmavý text na bílém a zamezí lámání karet přes stránky.
 
 ## Editace obsahu
 
-Texty jsou přímo v `.astro` souborech v `src/pages/` a `src/components/`.
+Texty jsou ve slovnících `src/i18n/cs.js` (čeština) a `src/i18n/en.js` (angličtina) –
+oba mají stejný tvar klíčů, při úpravě textu je potřeba změnit obě verze.
+Markup stránek je v `src/views/*View.astro`, komponenty v `src/components/`.
 Společné údaje (kontaktní e-mail, Instagram handle, sociální sítě, navigace)
 jsou centrálně v `src/data/site.js` – jeden zdroj pravdy.
+
+### Jazykové verze (CS / EN)
+
+| Stránka | CS | EN |
+|---|---|---|
+| Domů | `/` | `/en/` |
+| Vystoupení | `/akce/` | `/en/performances/` |
+| O nás | `/o-nas/` | `/en/about/` |
+| Galerie | `/galerie/` | `/en/gallery/` |
+| Kontakt | `/kontakt/` | `/en/contact/` |
+| 404 | `/404.html` | `/en/404/` (noindex) |
+
+- `src/i18n/routes.js` – mapa URL obou jazyků; odkazy vždy přes `localizedHref(klíč, lang)` (respektuje base path).
+- `src/i18n/config.js` – seznam jazyků, `og:locale`, hreflang.
+- `src/i18n/runtime.js` – malý slovník pro klientský JS (menu, kopírování e-mailu, Instagram feed).
+- Komponenty i views mají prop `lang` (`'cs'` výchozí); `src/pages/*.astro` a `src/pages/en/*.astro` jsou tenké obálky.
+- Layout generuje `<html lang>`, `og:locale(:alternate)`, canonical a `hreflang` (cs / en / x-default → CS);
+  sitemap obsahuje obě verze s `xhtml:link` alternates.
+- Přepínač CS / EN je v hlavičce (desktop vpravo, v burger menu pod CTA) a vede na ekvivalentní stránku.
+- Hosting servíruje pro neexistující URL jen kořenový `404.html` (česky); EN verze 404 je dosažitelná přepínačem.
 
 Fotky se přidávají jako originály do `assets-src/originals/`, pak se spustí
 `python3 scripts/optimize-images.py`, který vygeneruje responzivní varianty
