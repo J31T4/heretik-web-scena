@@ -1,5 +1,5 @@
 ---
-import { cs } from '../utils/typo.js';
+import { typo } from '../i18n/index.js';
 import Picture from './Picture.astro';
 import Blade from './Blade.astro';
 
@@ -8,6 +8,7 @@ interface Props {
   act: string;
   title: string;
   subtitle?: string;
+  lang?: 'cs' | 'en';
   variant?: 'standard' | 'split' | 'minimal';
   /** Obrysový typografický prvek (jen split/minimal): velká hodnota + popisek.
    *  Čtečka přečte hodnotu i popisek jako jednu větu („2020 Rok vzniku spolku“). */
@@ -22,7 +23,8 @@ interface Props {
   };
 }
 
-const { label, act, title, subtitle, variant = 'standard', image, emblem } = Astro.props;
+const { label, act, title, subtitle, lang = 'cs', variant = 'standard', image, emblem } = Astro.props;
+const fmt = typo(lang);
 // `act` má tvar „I. dějství · Název“ — do kickeru jde jen část před tečkou-oddělovačem.
 const actName = act.split(' · ')[0];
 ---
@@ -46,9 +48,9 @@ const actName = act.split(' · ')[0];
       <div class="grain" aria-hidden="true"></div>
       <div class="container page-hero__text">
         <p class="kicker reveal"><span class="kicker__act">{actName}</span><span class="kicker__label">{label}</span></p>
-        <h1 class="page-hero__title reveal">{cs(title)}</h1>
+        <h1 class="page-hero__title reveal">{fmt(title)}</h1>
         <Blade class="page-hero__blade reveal" />
-        {subtitle && <p class="page-hero__subtitle reveal">{cs(subtitle)}</p>}
+        {subtitle && <p class="page-hero__subtitle reveal">{fmt(subtitle)}</p>}
       </div>
     </>
   )}
@@ -57,13 +59,13 @@ const actName = act.split(' · ')[0];
     <div class="container page-hero__split">
       <div class="page-hero__text">
         <p class="kicker reveal"><span class="kicker__act">{actName}</span><span class="kicker__label">{label}</span></p>
-        <h1 class="page-hero__title reveal">{cs(title)}</h1>
+        <h1 class="page-hero__title reveal">{fmt(title)}</h1>
         <Blade class="page-hero__blade reveal" />
-        {subtitle && <p class="page-hero__subtitle reveal">{cs(subtitle)}</p>}
+        {subtitle && <p class="page-hero__subtitle reveal">{fmt(subtitle)}</p>}
         {emblem && (
           <p class="page-hero__emblem reveal">
             <span class="page-hero__emblem-value">{emblem.value}</span>
-            <span class="page-hero__emblem-caption">{cs(emblem.caption)}</span>
+            <span class="page-hero__emblem-caption">{fmt(emblem.caption)}</span>
           </p>
         )}
       </div>
@@ -89,14 +91,14 @@ const actName = act.split(' · ')[0];
     <div class="container page-hero__minimal">
       <div class="page-hero__text">
         <p class="kicker reveal"><span class="kicker__act">{actName}</span><span class="kicker__label">{label}</span></p>
-        <h1 class="page-hero__title reveal">{cs(title)}</h1>
+        <h1 class="page-hero__title reveal">{fmt(title)}</h1>
         <Blade class="page-hero__blade reveal" />
-        {subtitle && <p class="page-hero__subtitle reveal">{cs(subtitle)}</p>}
+        {subtitle && <p class="page-hero__subtitle reveal">{fmt(subtitle)}</p>}
       </div>
       {emblem && (
         <p class="page-hero__emblem reveal">
           <span class="page-hero__emblem-value">{emblem.value}</span>
-          <span class="page-hero__emblem-caption">{cs(emblem.caption)}</span>
+          <span class="page-hero__emblem-caption">{fmt(emblem.caption)}</span>
         </p>
       )}
     </div>

@@ -1,8 +1,8 @@
 ---
 import Picture from './Picture.astro';
 import Blade from './Blade.astro';
-import { asset, page } from '../utils/paths.js';
-import { cs } from '../utils/typo.js';
+import { asset } from '../utils/paths.js';
+import { localizedHref, typo, useTranslations } from '../i18n/index.js';
 import { images, extraImages } from '../data/gallery.js';
 
 interface Props {
@@ -10,9 +10,14 @@ interface Props {
   /** Rozšířená galerie se všemi nejnovějšími fotkami (stránka Galerie);
    *  domů zůstává jen kurátorský výběr, kam přijde video. */
   extended?: boolean;
+  lang?: 'cs' | 'en';
 }
 
-const { act = 'III. dějství', extended = false } = Astro.props;
+const { lang = 'cs', extended = false, act: actProp } = Astro.props;
+const t = useTranslations(lang);
+const fmt = typo(lang);
+// Prázdný řetězec je platná hodnota (bez štítku dějství) — default jen pro undefined.
+const act = actProp ?? t.gallery.act;
 
 const tileSizes = (cols: number) =>
   `(max-width: 1024px) ${cols > 2 ? 100 : 50}vw, ${Math.round((cols / 6) * 1100)}px`;
@@ -25,15 +30,15 @@ const tileSizes = (cols: number) =>
       <div class="section-head__main reveal">
         <p class="kicker">
           {act && <span class="kicker__act">{act}</span>}
-          <span class="kicker__label">Galerie</span>
+          <span class="kicker__label">{t.gallery.label}</span>
         </p>
-        <h2 class="section-title" data-reveal={act ? 'curtain' : undefined}>{cs('Scény z představení')}</h2>
+        <h2 class="section-title" data-reveal={act ? 'curtain' : undefined}>{fmt(t.gallery.title)}</h2>
       </div>
       <div class="section-head__aside reveal">
-        <p class="section-subtitle">{cs('Výřezy z našich vystoupení a akcí. Kliknutím fotku zvětšíte.')}</p>
+        <p class="section-subtitle">{fmt(t.gallery.subtitle)}</p>
         {!extended && (
-          <a href={page('/galerie')} class="link-more link-u">
-            <span class="link-u__t">Celá galerie</span>
+          <a href={localizedHref('gallery', lang)} class="link-more link-u">
+            <span class="link-u__t">{t.gallery.all}</span>
             <span class="link-more__arrow" aria-hidden="true">→</span>
           </a>
         )}
@@ -48,11 +53,11 @@ const tileSizes = (cols: number) =>
           data-reveal
           data-lightbox
           data-full-src={asset(`/images/opt/${img.src}.jpg`)}
-          aria-label={`Zvětšit fotografii: ${img.alt}`}
+          aria-label={`${t.gallery.zoomPrefix} ${img.alt[lang]}`}
         >
           <Picture
             src={`/images/opt/${img.src}.jpg`}
-            alt={img.alt}
+            alt={img.alt[lang]}
             width={img.w}
             height={img.h}
             loading="lazy"
@@ -74,8 +79,8 @@ const tileSizes = (cols: number) =>
     {extended && (
       <>
         <div class="gallery__more reveal">
-          <p class="kicker"><span class="kicker__label">Další fotky</span></p>
-          <h3 class="gallery__more-title">Ze sezóny 2026</h3>
+          <p class="kicker"><span class="kicker__label">{t.gallery.moreLabel}</span></p>
+          <h3 class="gallery__more-title">{t.gallery.moreTitle}</h3>
         </div>
         <div class="gallery__grid gallery__grid--more" data-reveal-group>
           {extraImages.map((img) => (
@@ -87,11 +92,11 @@ const tileSizes = (cols: number) =>
               data-reveal
               data-lightbox
               data-full-src={asset(`/images/opt/${img.src}.jpg`)}
-              aria-label={`Zvětšit fotografii: ${img.alt}`}
+              aria-label={`${t.gallery.zoomPrefix} ${img.alt[lang]}`}
             >
               <Picture
                 src={`/images/opt/${img.src}.jpg`}
-                alt={img.alt}
+                alt={img.alt[lang]}
                 width={img.w}
                 height={img.h}
                 loading="lazy"
@@ -109,13 +114,13 @@ const tileSizes = (cols: number) =>
     )}
   </div>
 
-  <dialog class="lightbox" id="lightbox" aria-label="Zvětšená fotografie">
-    <button type="button" class="lightbox__btn lightbox__close" id="lightboxClose" aria-label="Zavřít galerii">
+  <dialog class="lightbox" id="lightbox" aria-label={t.gallery.lightbox}>
+    <button type="button" class="lightbox__btn lightbox__close" id="lightboxClose" aria-label={t.gallery.close}>
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6">
         <path d="M6 6l12 12M18 6L6 18" />
       </svg>
     </button>
-    <button type="button" class="lightbox__btn lightbox__nav lightbox__prev" id="lightboxPrev" aria-label="Předchozí fotografie">
+    <button type="button" class="lightbox__btn lightbox__nav lightbox__prev" id="lightboxPrev" aria-label={t.gallery.prev}>
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6">
         <path d="M15 5l-7 7 7 7" />
       </svg>
@@ -127,7 +132,7 @@ const tileSizes = (cols: number) =>
         <span id="lightboxCounter" class="lightbox__counter" aria-live="polite"></span>
       </figcaption>
     </figure>
-    <button type="button" class="lightbox__btn lightbox__nav lightbox__next" id="lightboxNext" aria-label="Další fotografie">
+    <button type="button" class="lightbox__btn lightbox__nav lightbox__next" id="lightboxNext" aria-label={t.gallery.next}>
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6">
         <path d="M9 5l7 7-7 7" />
       </svg>

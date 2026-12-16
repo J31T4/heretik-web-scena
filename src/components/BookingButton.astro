@@ -1,22 +1,25 @@
 ---
-import { page } from '../utils/paths.js';
+import { localizedHref, useTranslations } from '../i18n/index.js';
 
 interface Props {
   variant?: 'primary' | 'ghost' | 'steel';
   size?: 'default' | 'large';
   class?: string;
+  lang?: 'cs' | 'en';
 }
 
 const {
   variant = 'primary',
   size = 'default',
   class: className,
+  lang = 'cs',
 } = Astro.props;
+const t = useTranslations(lang);
 ---
 
 <a
-  href={page('/kontakt')}
+  href={localizedHref('contact', lang)}
   class:list={['btn', `btn--${variant}`, { 'btn--large': size === 'large' }, className]}
 >
-  Poptat vystoupení <span class="btn__arrow" aria-hidden="true">→</span>
+  {t.booking.label} <span class="btn__arrow" aria-hidden="true">→</span>
 </a>

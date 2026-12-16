@@ -2,7 +2,7 @@
 import BookingButton from './BookingButton.astro';
 import Picture from './Picture.astro';
 import Blade from './Blade.astro';
-import { cs } from '../utils/typo.js';
+import { typo, useTranslations } from '../i18n/index.js';
 import { contactEmail } from '../data/site.js';
 
 interface Props {
@@ -15,15 +15,20 @@ interface Props {
   /** Druhý řádek nadpisu (ohnivý gradient) */
   titleAccent?: string;
   subtitle?: string;
+  lang?: 'cs' | 'en';
 }
 
+const { lang = 'cs', ...overrides } = Astro.props;
+const t = useTranslations(lang);
+const fmt = typo(lang);
+// Explicitně předané props mají přednost před výchozími texty ze slovníku.
 const {
-  act = 'Finále',
-  label = 'Rezervace',
-  title = 'Rezervujte si',
-  titleAccent = 'své představení',
-  subtitle = 'Městská slavnost, ples, firemní večírek nebo školní den – připravíme vystoupení přesně pro vaši akci.',
-} = Astro.props;
+  act = t.cta.act,
+  label = t.cta.label,
+  title = t.cta.title,
+  titleAccent = t.cta.titleAccent,
+  subtitle = t.cta.subtitle,
+} = overrides;
 ---
 
 <section class="scena-cta" aria-labelledby="cta-title">
@@ -45,22 +50,22 @@ const {
   <div class="container cta__inner">
     <p class="kicker kicker--center reveal"><span class="kicker__act">{act}</span><span class="kicker__label">{label}</span></p>
     <h2 class="cta__title reveal" id="cta-title">
-      {cs(title)}<br />
-      <span class="fire-text">{cs(titleAccent)}</span>
+      {fmt(title)}<br />
+      <span class="fire-text">{fmt(titleAccent)}</span>
     </h2>
-    <p class="cta__subtitle reveal">{cs(subtitle)}</p>
+    <p class="cta__subtitle reveal">{fmt(subtitle)}</p>
     <p class="cta__scope reveal">
-      <span>Městské slavnosti</span><i aria-hidden="true"></i>
-      <span>školy</span><i aria-hidden="true"></i>
-      <span>plesy</span><i aria-hidden="true"></i>
-      <span>firemní akce</span>
+      <span>{t.cta.scope[0]}</span><i aria-hidden="true"></i>
+      <span>{t.cta.scope[1]}</span><i aria-hidden="true"></i>
+      <span>{t.cta.scope[2]}</span><i aria-hidden="true"></i>
+      <span>{t.cta.scope[3]}</span>
     </p>
     <div class="cta__action reveal">
-      <BookingButton size="large" />
+      <BookingButton size="large" lang={lang} />
     </div>
     <Blade center class="cta__blade" />
     <p class="cta__mail reveal">
-      Nebo napište přímo na <a href={`mailto:${contactEmail}`} class="link-u"><span class="link-u__t">{contactEmail}</span></a>
+      {t.cta.mailPrefix} <a href={`mailto:${contactEmail}`} class="link-u"><span class="link-u__t">{contactEmail}</span></a>
     </p>
   </div>
 </section>

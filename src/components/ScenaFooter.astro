@@ -1,9 +1,18 @@
 ---
 import BookingButton from './BookingButton.astro';
-import { navigation, siteLocation, contactEmail, socialLinks } from '../data/site.js';
+import { getNavigation, getSiteLocation, contactEmail, socialLinks } from '../data/site.js';
 import { asset } from '../utils/paths.js';
-import { cs } from '../utils/typo.js';
+import { typo, useTranslations } from '../i18n/index.js';
 
+interface Props {
+  lang?: 'cs' | 'en';
+}
+
+const { lang = 'cs' } = Astro.props;
+const t = useTranslations(lang);
+const fmt = typo(lang);
+const navigation = getNavigation(lang);
+const siteLocation = getSiteLocation(lang);
 const year = new Date().getFullYear();
 
 ---
@@ -16,18 +25,18 @@ const year = new Date().getFullYear();
       <div class="footer__brand">
         <img src={asset('/logo.svg')} alt="" class="footer__logo" width="74" height="60" />
         <p class="footer__name">SHŠ Heretik</p>
-        <p class="footer__tagline">{cs('Historický a scénický šerm z Mohelnice.')}<br />{cs('Umění, které přežívá století.')}</p>
+        <p class="footer__tagline">{fmt(t.footer.tagline[0])}<br />{fmt(t.footer.tagline[1])}</p>
       </div>
 
-      <nav class="footer__nav" aria-label="Patička – navigace">
-        <p class="footer__heading">Navigace</p>
+      <nav class="footer__nav" aria-label={t.footer.navAria}>
+        <p class="footer__heading">{t.footer.navHeading}</p>
         {navigation.map((l) => (
           <a href={l.href}>{l.label}</a>
         ))}
       </nav>
 
       <div class="footer__contact">
-        <p class="footer__heading">Kontakt</p>
+        <p class="footer__heading">{t.footer.contactHeading}</p>
         <p class="footer__place">{siteLocation}</p>
         <a href={`mailto:${contactEmail}`} class="footer__email link-u">
           <span class="link-u__t">{contactEmail}</span>
@@ -50,17 +59,17 @@ const year = new Date().getFullYear();
             </a>
           ))}
         </div>
-        <BookingButton variant="steel" class="footer__cta" />
+        <BookingButton variant="steel" class="footer__cta" lang={lang} />
       </div>
     </div>
 
     <div class="footer__ghost" aria-hidden="true">HERETIK</div>
 
     <div class="footer__bottom">
-      <p>© {year} SHŠ Heretik. Všechna práva vyhrazena.</p>
-      <p class="footer__motto">Šermíři s vášní a uměním <span aria-hidden="true">◆</span></p>
+      <p>© {year} {t.footer.rights}</p>
+      <p class="footer__motto">{t.footer.motto} <span aria-hidden="true">◆</span></p>
       <a href="#top" class="footer__top-link">
-        Zpět nahoru <span class="footer__top-arrow" aria-hidden="true">↑</span>
+        {t.footer.toTop} <span class="footer__top-arrow" aria-hidden="true">↑</span>
       </a>
     </div>
   </div>

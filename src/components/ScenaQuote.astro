@@ -1,28 +1,30 @@
 ---
 import Blade from './Blade.astro';
-import { cs } from '../utils/typo.js';
-import { page } from '../utils/paths.js';
+import { localizedHref, typo, useTranslations } from '../i18n/index.js';
 
-const facts = [
-  { value: '2020', label: 'Vznik spolku' },
-  { value: 'Mohelnice', label: 'Naše domovská scéna' },
-  { value: 'ČR', label: 'Rádi cestujeme' },
-];
+interface Props {
+  lang?: 'cs' | 'en';
+}
+
+const { lang = 'cs' } = Astro.props;
+const t = useTranslations(lang);
+const fmt = typo(lang);
+const facts = t.quote.facts;
 ---
 
 <section class="scena-quote act-section paper section" id="kdo-jsme" aria-labelledby="kdo-jsme-title">
   <span class="act-node" aria-hidden="true"></span>
   <div class="container">
-    <h2 class="sr-only" id="kdo-jsme-title">Kdo jsme</h2>
-    <p class="kicker kicker--center reveal"><span class="kicker__act">II. dějství</span><span class="kicker__label">Kdo jsme</span></p>
+    <h2 class="sr-only" id="kdo-jsme-title">{t.quote.srTitle}</h2>
+    <p class="kicker kicker--center reveal"><span class="kicker__act">{t.quote.act}</span><span class="kicker__label">{t.quote.label}</span></p>
 
     <div class="quote__stage">
-      <span class="quote__mark" aria-hidden="true">„</span>
+      <span class="quote__mark" aria-hidden="true">{t.quote.mark}</span>
 
-      <blockquote class="quote__text reveal">{cs('Jsme skupina umělců specializující se na historický a scénický šerm. Snažíme se oživit dávné bojové umění a přenést ho do současnosti na scénu.')}</blockquote>
+      <blockquote class="quote__text reveal">{fmt(t.quote.text)}</blockquote>
 
       <Blade center class="quote__blade" />
-      <p class="quote__author reveal">SHŠ Heretik</p>
+      <p class="quote__author reveal">{t.quote.author}</p>
 
       <div class="quote__facts" data-reveal-group>
         {facts.map((fact) => (
@@ -34,7 +36,7 @@ const facts = [
       </div>
 
       <p class="quote__more reveal">
-        <a href={page('/o-nas')} class="btn btn--ghost">Náš příběh <span class="btn__arrow" aria-hidden="true">→</span></a>
+        <a href={localizedHref('about', lang)} class="btn btn--ghost">{t.quote.more} <span class="btn__arrow" aria-hidden="true">→</span></a>
       </p>
     </div>
   </div>

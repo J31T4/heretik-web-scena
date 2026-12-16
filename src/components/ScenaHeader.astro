@@ -1,7 +1,15 @@
 ---
 import BookingButton from './BookingButton.astro';
-import { navigation, siteLocation } from '../data/site.js';
-import { page, asset } from '../utils/paths.js';
+import { getNavigation, getSiteLocation } from '../data/site.js';
+import { asset } from '../utils/paths.js';
+import { localizedHref, useTranslations } from '../i18n/index.js';
+
+interface Props {
+  lang?: 'cs' | 'en';
+}
+
+const { lang = 'cs' } = Astro.props;
+const t = useTranslations(lang);
 
 const base = import.meta.env.BASE_URL;
 const normalizePath = (path) => {
@@ -12,18 +20,19 @@ const normalizePath = (path) => {
   return normalized || '/';
 };
 
-const links = navigation;
+const links = getNavigation(lang);
+const siteLocation = getSiteLocation(lang);
 
 const isActive = (href) => normalizePath(href) === normalizePath(Astro.url.pathname);
 ---
 
 <header class="scena-header">
   <div class="container header__inner">
-    <a href={page('/')} class="header__brand" aria-label="SHŠ Heretik – úvodní stránka">
+    <a href={localizedHref('home', lang)} class="header__brand" aria-label={t.nav.brandAria}>
       <img src={asset('/logo.svg')} alt="" class="header__logo" width="44" height="36" />
       <span class="header__brandtext">
         <span class="header__name">SHŠ Heretik</span>
-        <span class="header__tagline">historický &amp; scénický šerm</span>
+        <span class="header__tagline">{t.nav.tagline}</span>
       </span>
     </a>
 
@@ -31,14 +40,14 @@ const isActive = (href) => normalizePath(href) === normalizePath(Astro.url.pathn
       type="button"
       class="header__burger"
       id="menuToggle"
-      aria-label="Otevřít menu"
+      aria-label={t.nav.menuOpen}
       aria-controls="scenaMenu"
       aria-expanded="false"
     >
       <span></span><span></span><span></span>
     </button>
 
-    <nav class="header__nav" id="scenaMenu" aria-label="Hlavní navigace">
+    <nav class="header__nav" id="scenaMenu" aria-label={t.nav.ariaMain}>
       {links.map((l, i) => (
         <a
           href={l.href}
@@ -49,7 +58,7 @@ const isActive = (href) => normalizePath(href) === normalizePath(Astro.url.pathn
           {l.label}
         </a>
       ))}
-      <BookingButton class="header__nav-cta" />
+      <BookingButton class="header__nav-cta" lang={lang} />
       <p class="header__nav-foot">{siteLocation}</p>
     </nav>
   </div>

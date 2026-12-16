@@ -1,8 +1,16 @@
 ---
 import BookingButton from './BookingButton.astro';
 import Picture from './Picture.astro';
-import { page, asset } from '../utils/paths.js';
-import { cs } from '../utils/typo.js';
+import { asset } from '../utils/paths.js';
+import { localizedHref, typo, useTranslations } from '../i18n/index.js';
+
+interface Props {
+  lang?: 'cs' | 'en';
+}
+
+const { lang = 'cs' } = Astro.props;
+const t = useTranslations(lang);
+const fmt = typo(lang);
 ---
 
 <section class="scena-hero">
@@ -35,9 +43,9 @@ import { cs } from '../utils/typo.js';
       <source src={asset('/videos/hero-2026.webm')} type="video/webm" />
     </video>
   </div>
-  <button class="hero__video-play" type="button" aria-label="Přehrát showreel" data-hero-play>
+  <button class="hero__video-play" type="button" aria-label={t.hero.playShowreel} data-hero-play>
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
-    <span>Přehrát showreel</span>
+    <span>{t.hero.playShowreel}</span>
   </button>
 
   <div class="hero__veil" aria-hidden="true"></div>
@@ -51,24 +59,24 @@ import { cs } from '../utils/typo.js';
     <p class="hero__eyebrow">
       <span class="hero__eyebrow-dash" aria-hidden="true"></span>
       <span class="hero__eyebrow-text">
-        <span>{cs('Historický a scénický šerm')}</span>
+        <span>{fmt(t.hero.eyebrow)}</span>
         <i class="hero__eyebrow-sep" aria-hidden="true"></i>
-        <span>Mohelnice</span>
+        <span>{t.hero.place}</span>
       </span>
     </p>
 
     <div class="hero__glint" aria-hidden="true"><i></i></div>
 
     <h1 class="hero__title">
-      <span class="hero__title-kicker">Představení</span>
-      <span class="hero__title-main fire-text">ZAČÍNÁ</span>
+      <span class="hero__title-kicker">{t.hero.titleKicker}</span>
+      <span class="hero__title-main fire-text">{t.hero.titleMain}</span>
     </h1>
 
-    <p class="hero__subtitle">{cs('Oživujeme dávné bojové umění a přenášíme ho do současnosti. Scénický šerm, historické techniky, vlastní choreografie.')}</p>
+    <p class="hero__subtitle">{fmt(t.hero.subtitle)}</p>
 
     <div class="hero__cta">
-      <BookingButton />
-      <a href={page('/galerie')} class="btn btn--ghost">Prohlédnout galerii</a>
+      <BookingButton lang={lang} />
+      <a href={localizedHref('gallery', lang)} class="btn btn--ghost">{t.hero.viewGallery}</a>
     </div>
   </div>
 

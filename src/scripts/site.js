@@ -4,8 +4,12 @@
    Vše s null-guards — stránka funguje i bez JS (progressive enhancement).
    ============================================================ */
 
+import { runtimeStrings } from '../i18n/runtime.js';
+
 (() => {
   'use strict';
+
+  const strings = runtimeStrings();
 
   const doc = document;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -62,7 +66,7 @@
     const setMenu = (open) => {
       burger.classList.toggle('active', open);
       burger.setAttribute('aria-expanded', String(open));
-      burger.setAttribute('aria-label', open ? 'Zavřít menu' : 'Otevřít menu');
+      burger.setAttribute('aria-label', open ? strings.menuClose : strings.menuOpen);
       menu.classList.toggle('is-open', open);
       if (open) {
         doc.body.classList.add('scroll-locked');
@@ -197,11 +201,11 @@
     btn.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(btn.dataset.copy);
-        if (label) label.textContent = 'Zkopírováno';
-        if (status) status.textContent = 'E-mailová adresa byla zkopírována.';
+        if (label) label.textContent = strings.copied;
+        if (status) status.textContent = strings.copiedStatus;
       } catch {
-        if (label) label.textContent = 'Označte a zkopírujte';
-        if (status) status.textContent = 'Kopírování se nezdařilo, adresu označte ručně.';
+        if (label) label.textContent = strings.copyManual;
+        if (status) status.textContent = strings.copyFailedStatus;
       }
       btn.classList.add('is-done');
       clearTimeout(timer);

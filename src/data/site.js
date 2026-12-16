@@ -1,14 +1,19 @@
-import { page } from '../utils/paths.js';
+import { localizedHref, NAV_ROUTES, useTranslations } from '../i18n/index.js';
 
-export const navigation = [
-  { href: page('/'), label: 'Domů' },
-  { href: page('/akce'), label: 'Vystoupení' },
-  { href: page('/o-nas'), label: 'O nás' },
-  { href: page('/galerie'), label: 'Galerie' },
-  { href: page('/kontakt'), label: 'Kontakt' },
-];
+/**
+ * Navigace v jazyce stránky.
+ * @param {'cs' | 'en'} [lang]
+ * @returns {{ key: string, href: string, label: string }[]}
+ */
+export function getNavigation(lang = 'cs') {
+  const t = useTranslations(lang);
+  return NAV_ROUTES.map((key) => ({ key, href: localizedHref(key, lang), label: t.nav.items[key] }));
+}
 
-export const siteLocation = 'Mohelnice · Česká republika';
+/** Lokalita (patička, hlavička, Instagram). */
+export function getSiteLocation(lang = 'cs') {
+  return useTranslations(lang).meta.location;
+}
 
 // Kontaktní e-mail – jediný zdroj pravdy (patička, kontakt, JSON-LD).
 export const contactEmail = 'heretikmohelnice@gmail.com';

@@ -1,7 +1,16 @@
 ---
-import { socialLinks, siteLocation } from '../data/site.js';
-import { cs } from '../utils/typo.js';
+import { socialLinks, getSiteLocation } from '../data/site.js';
+import { typo, useTranslations } from '../i18n/index.js';
 import Picture from './Picture.astro';
+
+interface Props {
+  lang?: 'cs' | 'en';
+}
+
+const { lang = 'cs' } = Astro.props;
+const t = useTranslations(lang);
+const fmt = typo(lang);
+const siteLocation = getSiteLocation(lang);
 
 const instagram = socialLinks.find((social) => social.id === 'instagram');
 const instagramFeedUrl = 'https://feeds.behold.so/2u1AIdMMoQAzZSje2ifl';
@@ -10,12 +19,12 @@ const instagramFeedUrl = 'https://feeds.behold.so/2u1AIdMMoQAzZSje2ifl';
 <section class="scena-ig section" aria-labelledby="instagram-title">
   <div class="container ig__layout">
     <div class="ig__copy reveal">
-      <p class="kicker"><span class="kicker__act">Přestávka</span><span class="kicker__label">Ze zákulisí</span></p>
+      <p class="kicker"><span class="kicker__act">{t.instagram.act}</span><span class="kicker__label">{t.instagram.label}</span></p>
       <h2 class="section-title ig__title" id="instagram-title">
-        Aktuálně<br />
-        <span class="ig__title-soft">{cs('na Instagramu')}</span>
+        {t.instagram.title}<br />
+        <span class="ig__title-soft">{fmt(t.instagram.titleSoft)}</span>
       </h2>
-      <p class="ig__intro">{cs('Novinky, fotky a dění ze zákulisí najdete nejdřív na našem Instagramu.')}</p>
+      <p class="ig__intro">{fmt(t.instagram.intro)}</p>
 
       <a
         href={instagram.href}
@@ -23,13 +32,13 @@ const instagramFeedUrl = 'https://feeds.behold.so/2u1AIdMMoQAzZSje2ifl';
         rel="noopener noreferrer"
         class="btn btn--primary ig__cta"
       >
-        Sledovat {instagram.handle} <span class="btn__arrow" aria-hidden="true">→</span>
+        {t.instagram.follow} {instagram.handle} <span class="btn__arrow" aria-hidden="true">→</span>
       </a>
     </div>
 
     <div class="ig__stage reveal reveal--delay-100">
       <div class="ig__stage-head" aria-hidden="true">
-        <span class="ig__live"><i></i> Živě ze zákulisí</span>
+        <span class="ig__live"><i></i> {t.instagram.live}</span>
         <span>{instagram.handle}</span>
       </div>
 
@@ -39,7 +48,7 @@ const instagramFeedUrl = 'https://feeds.behold.so/2u1AIdMMoQAzZSje2ifl';
         data-feed-url={instagramFeedUrl}
         aria-busy="true"
       >
-        <div class="ig__grid" aria-label="Nejnovější příspěvky SHŠ Heretik na Instagramu">
+        <div class="ig__grid" aria-label={t.instagram.gridLabel}>
           {Array.from({ length: 6 }).map(() => <span class="ig__skeleton" aria-hidden="true"></span>)}
         </div>
 
@@ -51,21 +60,21 @@ const instagramFeedUrl = 'https://feeds.behold.so/2u1AIdMMoQAzZSje2ifl';
             <Picture src="/images/opt/gallery-22.jpg" alt="" width={1400} height={932} loading="lazy" sizes="(max-width: 560px) 50vw, 240px" />
             <Picture src="/images/opt/gallery-5.jpg" alt="" width={1050} height={1400} loading="lazy" sizes="(max-width: 560px) 50vw, 240px" />
           </div>
-          <p class="ig__fallback-note">Novinky, fotky a dění ze zákulisí najdete na našem Instagramu.</p>
+          <p class="ig__fallback-note">{t.instagram.fallbackNote}</p>
           <a
             href={instagram.href}
             target="_blank"
             rel="noopener noreferrer"
             class="btn btn--primary ig__fallback-cta"
           >
-            Sledovat {instagram.handle} <span class="btn__arrow" aria-hidden="true">→</span>
+            {t.instagram.follow} {instagram.handle} <span class="btn__arrow" aria-hidden="true">→</span>
           </a>
         </div>
 
         <noscript>
           <p class="ig__noscript">
-            Pro zobrazení příspěvků zapněte JavaScript nebo
-            <a href={instagram.href} target="_blank" rel="noopener noreferrer">otevřete Instagram</a>.
+            {t.instagram.noscriptBefore}
+            <a href={instagram.href} target="_blank" rel="noopener noreferrer">{t.instagram.noscriptLink}</a>.
           </p>
         </noscript>
       </div>
@@ -472,16 +481,19 @@ const instagramFeedUrl = 'https://feeds.behold.so/2u1AIdMMoQAzZSje2ifl';
 </style>
 
 <script>
+  import { runtimeStrings } from '../i18n/runtime.js';
+
+  const strings = runtimeStrings();
   const CACHE_KEY = 'heretik-instagram-feed-v1';
   const CACHE_TTL = 60 * 60 * 1000;
 
   // Přístupné jméno (aria-label) odkazu se nesmí rovnat alt obrázku.
   // Tvoříme ho z typu příspěvku + captionu, stručně, s upozorněním na nový panel.
   const getPostLabel = (post, isVideo) => {
-    const kind = isVideo ? 'video' : 'příspěvek';
+    const kind = isVideo ? strings.kindVideo : strings.kindPost;
     const firstLine = String(post?.caption ?? '').split('\n')[0].replace(/\s+/g, ' ').trim();
     const topic = firstLine ? ` – ${firstLine.slice(0, 60)}${firstLine.length > 60 ? '…' : ''}` : '';
-    return `${kind} SHŠ Heretik${topic} (otevře se v novém okně)`;
+    return strings.postLabel(kind, topic);
   };
 
   const getCachedFeed = () => {
@@ -513,8 +525,8 @@ const instagramFeedUrl = 'https://feeds.behold.so/2u1AIdMMoQAzZSje2ifl';
 
   const getAltText = (post) => {
     const firstLine = String(post?.caption ?? '').split('\n')[0].replace(/\s+/g, ' ').trim();
-    if (!firstLine) return 'Příspěvek SHŠ Heretik na Instagramu';
-    return `Instagram SHŠ Heretik: ${firstLine.slice(0, 120)}${firstLine.length > 120 ? '…' : ''}`;
+    if (!firstLine) return strings.altFallback;
+    return `${strings.altPrefix} ${firstLine.slice(0, 120)}${firstLine.length > 120 ? '…' : ''}`;
   };
 
   const buildPost = (post) => {
@@ -568,7 +580,7 @@ const instagramFeedUrl = 'https://feeds.behold.so/2u1AIdMMoQAzZSje2ifl';
 
     const label = document.createElement('span');
     label.className = 'ig__post-label';
-    label.textContent = isVideo ? 'Přehrát reel' : 'Zobrazit příspěvek';
+    label.textContent = isVideo ? strings.playReel : strings.showPost;
     label.setAttribute('aria-hidden', 'true');
 
     link.append(image, placeholder, mark, label);
@@ -595,12 +607,12 @@ const instagramFeedUrl = 'https://feeds.behold.so/2u1AIdMMoQAzZSje2ifl';
       if (!posts.length) throw new Error('Behold feed neobsahuje žádné příspěvky.');
 
       grid.replaceChildren(...posts.map(buildPost));
-      if (status) status.textContent = 'Instagram feed se načetl.';
+      if (status) status.textContent = strings.feedLoaded;
     } catch (error) {
       console.warn('Instagram feed se nepodařilo načíst.', error);
       grid.setAttribute('hidden', '');
       fallback?.removeAttribute('hidden');
-      if (status) status.textContent = 'Instagram feed se nepodařilo načíst.';
+      if (status) status.textContent = strings.feedFailed;
     } finally {
       root.removeAttribute('aria-busy');
     }

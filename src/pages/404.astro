@@ -4,11 +4,11 @@ import ScenaHeader from '../components/ScenaHeader.astro';
 import ScenaFooter from '../components/ScenaFooter.astro';
 import Blade from '../components/Blade.astro';
 import { page } from '../utils/paths.js';
-import { navigation } from '../data/site.js';
+import { getNavigation } from '../data/site.js';
 import { cs } from '../utils/typo.js';
 
 // Odkazy na hlavní stránky bez úvodu (ten má vlastní tlačítko)
-const links = navigation.filter((item) => item.href !== page('/'));
+const links = getNavigation().filter((item) => item.key !== 'home');
 ---
 
 <ScenaLayout
