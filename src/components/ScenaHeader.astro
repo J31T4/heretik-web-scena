@@ -155,6 +155,12 @@ const isActive = (href) => normalizePath(href) === normalizePath(Astro.url.pathn
     gap: var(--sp-5);
   }
 
+  /* EN popisky jsou delší (PERFORMANCES, BOOK A PERFORMANCE) — na desktopu užší rozestup,
+     ať tagline brandu nenaráží do navigace. CS i burger menu (≤1360 px) beze změny. */
+  @media (min-width: 1361px) {
+    :global(html[lang='en']) .header__nav { gap: 1.25rem; }
+  }
+
   .header__nav a:not(.btn) {
     position: relative;
     display: inline-flex;
@@ -287,8 +293,15 @@ const isActive = (href) => normalizePath(href) === normalizePath(Astro.url.pathn
 
     /* Bez JS: navigace zůstává viditelná (žádné skryté menu + mrtvý burger).
        Třída .js se přidává v <head> ještě před vykreslením. */
+    html:not(.js) .header__inner {
+      flex-wrap: wrap;
+      justify-content: flex-start;
+    }
     html:not(.js) .header__burger { display: none; }
     html:not(.js) .header__nav {
+      flex: 1 1 100%;
+      min-width: 0;
+      justify-content: flex-start;
       position: static;
       inset: auto;
       visibility: visible;
@@ -314,9 +327,17 @@ const isActive = (href) => normalizePath(href) === normalizePath(Astro.url.pathn
       padding: 0.5rem 0.15rem;
     }
     html:not(.js) .header__nav-num { display: none; }
-    html:not(.js) .header__nav-cta { display: none; }
+    html:not(.js) :global(.header__nav-cta) { display: none; }
     html:not(.js) .header__nav-foot { display: none; }
+    html:not(.js) .lang-switch {
+      margin: 0;
+      padding-left: var(--sp-4);
+      border-left: 1px solid var(--line-2);
+    }
     html:not(.js) .header__nav a.lang-switch__link:not(.btn) {
+      min-width: 44px;
+      min-height: 44px;
+      text-indent: 0.18em;
       font-family: var(--font-ui);
       font-size: var(--fs-micro);
       letter-spacing: 0.18em;
