@@ -22,7 +22,7 @@ export default {
     ariaMain: 'Hlavní navigace',
   },
   langSwitch: {
-    ariaLabel: 'Jazyk',
+    ariaLabel: 'Jazyk – Language',
   },
   booking: {
     label: 'Poptat vystoupení',

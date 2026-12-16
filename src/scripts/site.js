@@ -44,7 +44,7 @@ import { runtimeStrings } from '../i18n/runtime.js';
   const menu = doc.getElementById('scenaMenu');
 
   if (burger && menu) {
-    const mobileMenu = window.matchMedia('(max-width: 1160px)');
+    const mobileMenu = window.matchMedia('(max-width: 1360px)');
 
     // Prvky mimo menu, které se při otevřeném menu stanou inertní
     // (hlavní obsah, patička, logo v hlavičce). Burger ani nav zůstávají aktivní.

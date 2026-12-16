@@ -22,7 +22,7 @@ export default {
     ariaMain: 'Main navigation',
   },
   langSwitch: {
-    ariaLabel: 'Language',
+    ariaLabel: 'Language – Jazyk',
   },
   booking: {
     label: 'Book a performance',

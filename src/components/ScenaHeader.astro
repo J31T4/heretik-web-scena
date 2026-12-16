@@ -2,7 +2,7 @@
 import BookingButton from './BookingButton.astro';
 import { getNavigation, getSiteLocation } from '../data/site.js';
 import { asset } from '../utils/paths.js';
-import { localizedHref, useTranslations } from '../i18n/index.js';
+import { LOCALES, LOCALE_META, localizedHref, useTranslations } from '../i18n/index.js';
 
 interface Props {
   lang?: 'cs' | 'en';
@@ -10,7 +10,7 @@ interface Props {
   route?: string;
 }
 
-const { lang = 'cs' } = Astro.props;
+const { lang = 'cs', route = 'home' } = Astro.props;
 const t = useTranslations(lang);
 
 const base = import.meta.env.BASE_URL;
@@ -61,6 +61,23 @@ const isActive = (href) => normalizePath(href) === normalizePath(Astro.url.pathn
         </a>
       ))}
       <BookingButton class="header__nav-cta" lang={lang} />
+      <div class="lang-switch" role="group" aria-label={t.langSwitch.ariaLabel}>
+        {LOCALES.map((l, i) => (
+          <Fragment>
+            {i > 0 && <span class="lang-switch__sep" aria-hidden="true"></span>}
+            <a
+              class="lang-switch__link"
+              href={localizedHref(route, l)}
+              hreflang={LOCALE_META[l].hreflang}
+              lang={l}
+              aria-current={l === lang ? 'true' : undefined}
+            >
+              <span aria-hidden="true">{LOCALE_META[l].short}</span>
+              <span class="sr-only">{LOCALE_META[l].short} – {LOCALE_META[l].name}</span>
+            </a>
+          </Fragment>
+        ))}
+      </div>
       <p class="header__nav-foot">{siteLocation}</p>
     </nav>
   </div>
@@ -88,7 +105,10 @@ const isActive = (href) => normalizePath(href) === normalizePath(Astro.url.pathn
     padding: 0.65rem 0;
   }
 
+  /* Řádek hlavičky je širší než obsah stránky — CS i EN navigace + přepínač jazyka se vejdou.
+     Breakpoint burger menu (1360 px) musí odpovídat matchMedia v src/scripts/site.js. */
   .header__inner {
+    max-width: var(--container-wide);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -185,6 +205,39 @@ const isActive = (href) => normalizePath(href) === normalizePath(Astro.url.pathn
   .header__nav a.is-active .header__nav-num { opacity: 1; }
 
   :global(.header__nav-cta) { flex-shrink: 0; }
+
+  /* Přepínač jazyka */
+  .lang-switch {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    padding-left: var(--sp-4);
+    border-left: 1px solid var(--line-2);
+  }
+  .lang-switch__sep {
+    width: 1px;
+    height: 0.8rem;
+    background: var(--line-2);
+  }
+  .header__nav a.lang-switch__link:not(.btn) {
+    justify-content: center;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 0.5rem;
+    font-size: var(--fs-micro);
+    letter-spacing: 0.18em;
+    /* trailing letter-spacing by střed písma posunul doleva */
+    text-indent: 0.18em;
+    color: var(--ink-2);
+  }
+  .header__nav a.lang-switch__link:not(.btn)::after {
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: 0.7rem;
+  }
+  .header__nav a.lang-switch__link[aria-current='true']:not(.btn) { color: var(--ink); }
+  .header__nav a.lang-switch__link[aria-current='true']:not(.btn)::after { transform: scaleX(1); }
   .header__nav-foot { display: none; }
 
   .header__burger {
@@ -223,7 +276,7 @@ const isActive = (href) => normalizePath(href) === normalizePath(Astro.url.pathn
     .header__tagline { letter-spacing: 0.1em; }
   }
 
-  @media (max-width: 1160px) {
+  @media (max-width: 1360px) {
     .scena-header { padding: 0.55rem 0; }
     .scena-header.is-scrolled { padding: 0.4rem 0; }
     /* backdrop-filter na headeru by vytvořil containing block pro fixed menu → menu by se po scrollu nerozbaluje */
@@ -263,6 +316,16 @@ const isActive = (href) => normalizePath(href) === normalizePath(Astro.url.pathn
     html:not(.js) .header__nav-num { display: none; }
     html:not(.js) .header__nav-cta { display: none; }
     html:not(.js) .header__nav-foot { display: none; }
+    html:not(.js) .header__nav a.lang-switch__link:not(.btn) {
+      font-family: var(--font-ui);
+      font-size: var(--fs-micro);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 0 0.5rem;
+      color: var(--ink-2);
+    }
+    html:not(.js) .header__nav a.lang-switch__link[aria-current='true']:not(.btn) { color: var(--ink); }
+    html:not(.js) .header__nav a.lang-switch__link:not(.btn)::after { display: block; }
 
     .header__burger { display: flex; flex-shrink: 0; }
 
@@ -323,6 +386,25 @@ const isActive = (href) => normalizePath(href) === normalizePath(Astro.url.pathn
       display: inline-flex;
       margin-top: var(--sp-6);
     }
+
+    .lang-switch {
+      margin: var(--sp-6) 0 0 -1rem;
+      padding-left: 0;
+      border-left: 0;
+    }
+    .header__nav a.lang-switch__link:not(.btn) {
+      min-width: 56px;
+      min-height: 48px;
+      padding: 0 1rem;
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      letter-spacing: 0.2em;
+      text-indent: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+    .header__nav a.lang-switch__link:not(.btn)::after { display: block; left: 1rem; right: 1rem; bottom: 0.5rem; }
+    .header__nav a.lang-switch__link[aria-current='true']:not(.btn) { color: var(--ink); }
 
     .header__nav-foot {
       display: block;
